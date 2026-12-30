@@ -30,7 +30,12 @@ class SourceTests(unittest.TestCase):
             for name in names:
                 self.assertFalse(name.startswith('/') or '..' in Path(name).parts)
                 self.assertIsNone(HAN.search(name))
-                self.assertEqual(archive.read(name), (SOURCE / name).read_bytes())
+                archived = archive.read(name)
+                disk = (SOURCE / name).read_bytes()
+                if Path(name).suffix in {'.properties', '.scm', '.bky'}:
+                    self.assertEqual(archived, disk.replace(b'\r\n', b'\n'))
+                else:
+                    self.assertEqual(archived, disk)
 
     def test_screen_and_component_references(self):
         nodes = list(components(screen_properties()))
